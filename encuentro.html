@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de Resultados ENCUENTRO - Cupos por Territorial</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #333; line-height: 1.6; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; margin-bottom: 40px; color: white; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header p { font-size: 1.2em; opacity: 0.9; }
+        .section { background: white; margin: 20px 0; padding: 30px; border-radius: 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
+        .card-number { display: block; font-size: 2.5em; font-weight: bold; margin-bottom: 8px; }
+        .card-label { font-size: 0.9em; text-transform: uppercase; letter-spacing: 1px; }
+        .percentage { font-size: 3em; font-weight: bold; color: #667eea; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; font-weight: 600; color: #495057; }
+        tr:hover { background-color: #f8f9fa; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.8em; font-weight: bold; }
+        .badge-success { background-color: #d4edda; color: #155724; }
+        .badge-warning { background-color: #fff3cd; color: #856404; }
+        .badge-info { background-color: #d1ecf1; color: #0c5460; }
+        .badge-danger { background-color: #f8d7da; color: #721c24; }
+        .footer { text-align: center; margin-top: 40px; padding: 20px; color: #6c757d; font-size: 0.9em; }
+        .summary-stats-large { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .stat-item-large { text-align: center; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .stat-item-large:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .stat-item-large.primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .stat-item-large.secondary { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .stat-item-large.success { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .stat-item-large.warning { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .stat-number-large { display: block; font-size: 2.8em; font-weight: bold; margin-bottom: 8px; }
+        .stat-label { display: block; color: #6c757d; font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; }
+        .info-box-enhanced { margin-top: 25px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3); }
+        .info-box-enhanced h4 { margin: 0 0 15px 0; font-size: 1.2em; }
+        .info-box-enhanced ul { margin: 10px 0; padding-left: 20px; }
+        .info-box-enhanced li { margin: 5px 0; }
+        .status-breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0; }
+        .status-card { padding: 20px; border-radius: 10px; text-align: center; }
+        .status-card.adjudicado { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .status-card.pre-adjudicado { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .status-card.excluido { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        @media (max-width: 768px) { .container { padding: 10px; } .header h1 { font-size: 1.8em; } .summary-cards { grid-template-columns: 1fr; } table { font-size: 0.9em; } .summary-stats-large { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Análisis de Resultados ENCUENTRO</h1>
+            <p>Programa de Encuentros Académicos</p>
+            <p>Sistema de Análisis de Cupos Utilizados por Territorial</p>
+            <p>ESAP - Escuela Superior de Administración Pública</p>
+        </div>
+        
+        <div class="section">
+            <h2>📊 Resumen Ejecutivo</h2>
+            <div class="summary-cards">
+                <div class="card">
+                    <span class="card-number">450</span>
+                    <span class="card-label">Total Estudiantes</span>
+                </div>
+                <div class="card">
+                    <span class="card-number">245</span>
+                    <span class="card-label">Con Estado Final</span>
+                </div>
+                <div class="card">
+                    <span class="card-number">245</span>
+                    <span class="card-label">Estudiantes Asignados</span>
+                </div>
+                <div class="card">
+                    <span class="card-number">0</span>
+                    <span class="card-label">Estudiantes Excluidos</span>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <div class="percentage">96.1%</div>
+                <div class="percentage">de cupos utilizados</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🎯 Distribución por Estado Final</h2>
+            <div class="status-breakdown">
+                <div class="status-card pre-adjudicado">
+                    <div class="stat-number-large">245</div>
+                    <div>Pre-Adjudicado</div>
+                    <small>100% del total asignado</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🎯 Distribución Interactiva por Territorial</h2>
+            <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 50px; align-items: start; margin-top: 30px;">
+                <div style="text-align: center;">
+                    <h3 style="color: #2c3e50; margin-bottom: 30px; font-size: 1.4em;">📍 Utilización de Cupos por Territorial</h3>
+                    <div style="width: 100%; height: 650px; display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                        <canvas id="territorialChart" style="max-width: 580px; max-height: 580px;"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="color: #2c3e50; margin-bottom: 25px; font-size: 1.4em;">📊 Estadísticas Generales</h3>
+                    <div class="summary-stats-large">
+                        <div class="stat-item-large primary">
+                            <span class="stat-number-large">245</span>
+                            <span class="stat-label">Cupos Utilizados</span>
+                        </div>
+                        <div class="stat-item-large secondary">
+                            <span class="stat-number-large">255</span>
+                            <span class="stat-label">Total Cupos</span>
+                        </div>
+                        <div class="stat-item-large success">
+                            <span class="stat-number-large">14</span>
+                            <span class="stat-label">Territoriales 100%</span>
+                        </div>
+                        <div class="stat-item-large warning">
+                            <span class="stat-number-large">96.1%</span>
+                            <span class="stat-label">Eficiencia Global</span>
+                        </div>
+                    </div>
+                    <div class="info-box-enhanced">
+                        <h4>🎨 Gráfico Interactivo</h4>
+                        <p>Funcionalidades disponibles:</p>
+                        <ul>
+                            <li>🖱️ <strong>Hover</strong>: Información detallada</li>
+                            <li>📋 Nombre completo del territorial</li>
+                            <li>👥 Estudiantes asignados</li>
+                            <li>🎯 Total de cupos disponibles</li>
+                            <li>📈 Porcentaje de utilización</li>
+                        </ul>
+                        <div style="margin-top: 15px; padding: 10px; background: #e8f5e8; border-radius: 8px;">
+                            <small style="color: #000000;">💡 <strong>Tip</strong>: Los colores más brillantes representan mayor utilización de cupos</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>📋 Metodología</h2>
+            <p><strong>Proceso de Análisis de Resultados ENCUENTRO:</strong></p>
+            <ol>
+                <li>Filtrado de estudiantes con EstadoFinal: "Pre-Adjudicado"</li>
+                <li>Mapeo de territoriales con cupos disponibles en cuposEncuentro.xlsx</li>
+                <li>Cálculo de cupos utilizados por territorial (solo Pre-Adjudicado)</li>
+                <li>Análisis de eficiencia de utilización por territorial</li>
+                <li>Generación de estadísticas y visualizaciones interactivas</li>
+            </ol>
+        </div>
+        
+        <div class="section">
+            <h2>📈 Detalle por Territorial</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Territorial</th>
+                        <th>Total Cupos</th>
+                        <th>Cupos Usados</th>
+                        <th>Pre-Adjudicado</th>
+                        <th>Utilización</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Antioquia</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Atlantico - Cesar - Magdalena - La guajira</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Bolivar - Cordoba - Sucre - San Andres</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Boyaca - Casanare</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Caldas</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cauca</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Choco</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Huila - Caqueta - Putumayo</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Meta-Guaviare-Guainia-Vaupes-Vichada-Amazonas</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Nariño - Alto putumayo</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Norte de Santander - Arauca</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Quindio - Risaralda</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Santander</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Sede Principal ESAP</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>15</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Completo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Tolima</td>
+                        <td>15</td>
+                        <td>13</td>
+                        <td>13</td>
+                        <td>86.7%</td>
+                        <td><span class="badge badge-warning">Parcial</span></td>
+                    </tr>
+                    <tr>
+                        <td>Valle</td>
+                        <td>15</td>
+                        <td>12</td>
+                        <td>12</td>
+                        <td>80.0%</td>
+                        <td><span class="badge badge-warning">Parcial</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cundinamarca</td>
+                        <td>15</td>
+                        <td>10</td>
+                        <td>10</td>
+                        <td>66.7%</td>
+                        <td><span class="badge badge-info">Bajo</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <p>📅 Reporte generado automáticamente - Sistema de Gestión ESAP</p>
+            <p>🏢 Escuela Superior de Administración Pública</p>
+        </div>
+    </div>
+    
+    <script>
+        // Datos del gráfico
+        const territorialData = [{"territorial": "Antioquia", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Atlantico - Cesar - Magdalena - La guajira", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Bolivar - Cordoba - Sucre - San Andres", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Boyaca - Casanare", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Caldas", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Cauca", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Choco", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Huila - Caqueta - Putumayo", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Meta-Guaviare-Guainia-Vaupes-Vichada-Amazonas", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Nari\u00f1o - Alto putumayo", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Norte de Santander - Arauca", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Quindio - Risaralda", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Santander", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Sede Principal ESAP", "total_cupos": 15, "used_cupos": 15, "pre_adjudicado": 15, "usage_percentage": 100.0, "remaining_cupos": 0}, {"territorial": "Tolima", "total_cupos": 15, "used_cupos": 13, "pre_adjudicado": 13, "usage_percentage": 86.66666666666667, "remaining_cupos": 2}, {"territorial": "Valle", "total_cupos": 15, "used_cupos": 12, "pre_adjudicado": 12, "usage_percentage": 80.0, "remaining_cupos": 3}, {"territorial": "Cundinamarca", "total_cupos": 15, "used_cupos": 10, "pre_adjudicado": 10, "usage_percentage": 66.66666666666666, "remaining_cupos": 5}];
+        
+        // Configuración del gráfico de dona
+        const ctx = document.getElementById('territorialChart').getContext('2d');
+        
+        // Paleta de colores vibrantes
+        const territorialColors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57', '#FF9FF3', 
+            '#54A0FF', '#5F27CD', '#00D2D3', '#FF9FF3', '#54A0FF', '#FECA57',
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57', '#FF9FF3',
+            '#A55EEA', '#26DE81', '#FD79A8', '#FDCB6E', '#6C5CE7', '#74B9FF'
+        ];
+        
+        const chart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: territorialData.map(item => item.territorial),
+                datasets: [{
+                    data: territorialData.map(item => item.used_cupos),
+                    backgroundColor: territorialColors.slice(0, territorialData.length),
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    hoverBorderWidth: 5,
+                    hoverBorderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        borderColor: '#ffffff',
+                        borderWidth: 1,
+                        cornerRadius: 10,
+                        callbacks: {
+                            title: function(context) {
+                                const index = context[0].dataIndex;
+                                return territorialData[index].territorial;
+                            },
+                            label: function(context) {
+                                const index = context.dataIndex;
+                                const item = territorialData[index];
+                                return [
+                                    `Pre-Adjudicados: ${item.pre_adjudicado}`,
+                                    `Total Cupos: ${item.total_cupos}`,
+                                    `Utilización: ${item.usage_percentage.toFixed(1)}%`,
+                                    `Restantes: ${item.remaining_cupos}`
+                                ];
+                            }
+                        }
+                    }
+                },
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                },
+                cutout: '60%',
+                radius: '90%'
+            }
+        });
+        
+        // Agregar texto central con porcentaje
+        const originalDraw = chart.draw;
+        chart.draw = function() {
+            originalDraw.apply(this, arguments);
+            
+            const ctx = this.ctx;
+            const centerX = (this.chartArea.left + this.chartArea.right) / 2;
+            const centerY = (this.chartArea.top + this.chartArea.bottom) / 2;
+            
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Texto principal
+            ctx.fillStyle = '#667eea';
+            ctx.font = 'bold 48px Segoe UI';
+            ctx.fillText('96.1%', centerX, centerY - 10);
+            
+            // Texto secundario
+            ctx.fillStyle = '#888';
+            ctx.font = '16px Segoe UI';
+            ctx.fillText('Eficiencia', centerX, centerY + 25);
+            
+            ctx.restore();
+        };
+    </script>
+    
+    <!-- Script de protección de autenticación -->
+    <script src="auth-protection.js"></script>
+</body>
+</html>

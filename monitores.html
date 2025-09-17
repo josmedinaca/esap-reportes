@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de Resultados MONITORES - Cupos por Convocatoria</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #333; line-height: 1.6; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; margin-bottom: 40px; color: white; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header p { font-size: 1.2em; opacity: 0.9; }
+        .section { background: white; margin: 20px 0; padding: 30px; border-radius: 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
+        .card-number { display: block; font-size: 2.5em; font-weight: bold; margin-bottom: 8px; }
+        .card-label { font-size: 0.9em; text-transform: uppercase; letter-spacing: 1px; }
+        .percentage { font-size: 3em; font-weight: bold; color: #667eea; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; font-weight: 600; color: #495057; }
+        tr:hover { background-color: #f8f9fa; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.8em; font-weight: bold; }
+        .badge-success { background-color: #28a745; color: white; }
+        .badge-warning { background-color: #ffc107; color: #212529; }
+        .badge-danger { background-color: #dc3545; color: white; }
+        .chart-container { text-align: center; margin: 40px 0; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 20px; padding: 30px; }
+        .chart-wrapper { position: relative; display: inline-block; width: 580px; height: 580px; }
+        .methodology { background: #e8f4f8; border-left: 5px solid #17a2b8; padding: 20px; margin: 30px 0; border-radius: 5px; }
+        .methodology h3 { color: #17a2b8; margin-bottom: 15px; }
+        .methodology p { color: #495057; line-height: 1.6; margin-bottom: 10px; }
+        .tip { background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 5px; padding: 15px; margin: 20px 0; }
+        .tip strong { color: #856404; }
+        .summary-stats-large { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .stat-item-large { text-align: center; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .stat-item-large:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .stat-item-large.primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .stat-item-large.secondary { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .stat-item-large.success { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .stat-item-large.warning { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .stat-number-large { display: block; font-size: 2.8em; font-weight: bold; margin-bottom: 8px; }
+        .stat-label { display: block; color: #6c757d; font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; }
+        .info-box-enhanced { margin-top: 25px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3); }
+        .info-box-enhanced h4 { margin: 0 0 15px 0; font-size: 1.2em; }
+        .info-box-enhanced ul { margin: 10px 0; padding-left: 20px; }
+        .info-box-enhanced li { margin: 5px 0; }
+        .status-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0; }
+        .status-card { padding: 20px; border-radius: 10px; text-align: center; }
+        .status-card.adjudicado { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .status-card.pre-adjudicado { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .status-card.excluido { background: linear-gradient(135deg, #fd79a8 0%, #fdcb6e 100%); color: white; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Análisis de Resultados MONITORES</h1>
+            <p>Análisis Post-Evaluación de Monitores por Convocatoria</p>
+            <p>Generado el 17 de September de 2025 a las 16:37</p>
+        </div>
+        
+        <div class="section">
+            <h2>📈 Resumen Ejecutivo</h2>
+            <div class="summary-cards">
+                <div class="card">
+                    <span class="card-number">273</span>
+                    <div class="card-label">Total Estudiantes</div>
+                </div>
+                <div class="card">
+                    <span class="card-number">181</span>
+                    <div class="card-label">Con Estado Final</div>
+                </div>
+                <div class="card">
+                    <span class="card-number">152</span>
+                    <div class="card-label">Estudiantes Asignados</div>
+                </div>
+                <div class="card">
+                    <span class="card-number">29</span>
+                    <div class="card-label">Estudiantes Excluidos</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin: 40px 0;">
+                <div class="percentage">52.4%</div>
+                <p style="font-size: 1.5em; color: #667eea; margin: 10px 0; font-weight: 600;">de cupos utilizados</p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🎯 Distribución por Estado Final</h2>
+            <div class="status-cards">
+                <div class="status-card adjudicado">
+                    <div class="stat-number-large">89</div>
+                    <div>Adjudicado</div>
+                    <small>58.6% del total asignado</small>
+                </div>
+                <div class="status-card pre-adjudicado">
+                    <div class="stat-number-large">63</div>
+                    <div>Pre-Adjudicado</div>
+                    <small>41.4% del total asignado</small>
+                </div>
+                <div class="status-card excluido">
+                    <div class="stat-number-large">29</div>
+                    <div>Excluido</div>
+                    <small>16.0% del total procesado</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🎯 Distribución Interactiva por Convocatoria</h2>
+            <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 50px; align-items: start; margin-top: 30px;">
+                <div style="text-align: center;">
+                    <h3 style="color: #2c3e50; margin-bottom: 30px; font-size: 1.4em;">📍 Utilización de Cupos por Convocatoria</h3>
+                    <div style="width: 100%; height: 650px; display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                        <canvas id="cuposChart" style="max-width: 580px; max-height: 580px;"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="color: #2c3e50; margin-bottom: 25px; font-size: 1.4em;">📊 Estadísticas Generales</h3>
+                    <div class="summary-stats-large">
+                        <div class="stat-item-large primary">
+                            <span class="stat-number-large">152</span>
+                            <span class="stat-label">Cupos Utilizados</span>
+                        </div>
+                        <div class="stat-item-large secondary">
+                            <span class="stat-number-large">290</span>
+                            <span class="stat-label">Total Cupos</span>
+                        </div>
+                        <div class="stat-item-large success">
+                            <span class="stat-number-large">33</span>
+                            <span class="stat-label">Convocatorias 100%</span>
+                        </div>
+                        <div class="stat-item-large warning">
+                            <span class="stat-number-large">52.4%</span>
+                            <span class="stat-label">Eficiencia Global</span>
+                        </div>
+                    </div>
+                    <div class="info-box-enhanced">
+                        <h4>🎨 Gráfico Interactivo</h4>
+                        <p>Funcionalidades disponibles:</p>
+                        <ul>
+                            <li>🖱️ <strong>Hover</strong>: Información detallada</li>
+                            <li>📋 Nombre completo de la convocatoria</li>
+                            <li>👥 Estudiantes asignados</li>
+                            <li>🎯 Total de cupos disponibles</li>
+                            <li>📈 Porcentaje de utilización</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>📋 Análisis Detallado</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Convocatoria</th>
+                        <th>Total Cupos</th>
+                        <th>Cupos Usados</th>
+                        <th>Adjudicado</th>
+                        <th>Pre-Adjudicado</th>
+                        <th>Excluido</th>
+                        <th>Utilización</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Apartado</td>
+                        <td>4</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Medellin, Rionegro</td>
+                        <td>6</td>
+                        <td>5</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>83.3%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Amaga, Amalfi, Andes, Arboletes, Caicedo, Carmen de Viboral, Caucasia, Chigorodo, Ciudad Bolívar, Dabeiba, Ebejico, Fredonia, Giraldo, Ituango, Jardin</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>La pintada, Mutata, Necocli, Puerto Berrio, San Carlos, San Jeronimo, San pedro de Uraba, Santafe De Antioquia, Santuario, Segovia, Sonson, Titiribi, Turbo, Valdivia, Vegachi, Yarumal, San Roque</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Barranquilla</td>
+                        <td>5</td>
+                        <td>5</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Bosconia</td>
+                        <td>3</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>La Jagua de Ibirico</td>
+                        <td>3</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Malambo</td>
+                        <td>3</td>
+                        <td>3</td>
+                        <td>0</td>
+                        <td>3</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Santa Marta</td>
+                        <td>5</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>40.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Suan de la Trinidad</td>
+                        <td>3</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Uribia</td>
+                        <td>3</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>33.3%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Valledupar</td>
+                        <td>5</td>
+                        <td>5</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Villanueva</td>
+                        <td>3</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>33.3%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cartagena</td>
+                        <td>6</td>
+                        <td>4</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>66.7%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Monteria</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>66.7%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Sincelejo</td>
+                        <td>4</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>2</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>San Andres</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cerete, El Carmen de Bolivar, Isla de Providencia, La Union - Sucre, Lorica, Los Cordobas, Magangue, Majagual</td>
+                        <td>3</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Mompos, Montelibano, San Andres de Sotavento, San Antero, San Basilio del Palenque, Since, Tierra Alta, Galeras</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Tunja</td>
+                        <td>5</td>
+                        <td>5</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Yopal</td>
+                        <td>4</td>
+                        <td>3</td>
+                        <td>0</td>
+                        <td>3</td>
+                        <td>0</td>
+                        <td>75.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Sogamoso</td>
+                        <td>3</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>33.3%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Chiquinquira, Duitama, Garagoa, Guateque</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Miraflores, Moniquira, Monterrey</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Otanche, Paz de Ariporo, Soata</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Manizales</td>
+                        <td>6</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>16.7%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>La Dorada</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Riosucio</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Aguadas, Anserma, Belalcazar, Chinchina, Filadelfia, Manzanares, Marmato, Neira, Puerto Boyaca, Salamina, Samana, Supia, Viterbo</td>
+                        <td>3</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>33.3%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Popayan</td>
+                        <td>8</td>
+                        <td>8</td>
+                        <td>7</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Morales</td>
+                        <td>2</td>
+                        <td>5</td>
+                        <td>1</td>
+                        <td>4</td>
+                        <td>0</td>
+                        <td>250.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Silvia - Guambia</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Bordo</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Caldono</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Guapi</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Inza</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Miranda</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Rosas</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Santander de Quilichao</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Quibdo, Atrato</td>
+                        <td>5</td>
+                        <td>5</td>
+                        <td>4</td>
+                        <td>1</td>
+                        <td>2</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Itsmina</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Acandi, Bahia Solano</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Riosucio - Choco, Tado, Unguia</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Fusagasuga</td>
+                        <td>7</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>14.3%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Agua de Dios, Cajica, Caqueza, Chipaque, Cota, El Colegio, Facatativa, Chia</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Funza, Gachala, Gacheta, Gama, Girardot, Guaduas, Tabio</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>La Mesa, Madrid, Mosquera, Pacho, Puerto Salgar, Ricaurte, San Francisco</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>San Juan de Rioseco, Soacha, Sopo, Tena, Tocancipa, Villeta, Zipaquira, Tibirita</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Neiva</td>
+                        <td>6</td>
+                        <td>5</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>83.3%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Florencia</td>
+                        <td>3</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>33.3%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Garzon</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Mocoa</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Acevedo, Algeciras, Belen de los Andaquies, Cartagena del Chaira</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Colombia, Iquira, Isnos, La Montañita, Campo Alegre</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>La Plata, Orito, Paujil, Pitalito, Puerto Asís</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Puerto Leguizamo, Puerto Rico, San Agustín</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Resguardo Indigena Nasa Paez</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Resguardo Indigena Rumiyako</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Resguardo la Gaitana</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Resguardo Nasa Juan Tama</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>San Vicente del Caguan, Santa Maria, Solano, Solita</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Suaza, Valle del Guamuez, Valparaíso</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Villavicencio, Restrepo</td>
+                        <td>5</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>20.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Acacias, Barranca de Upla, Cabuyaro, Cubarral, Cumaral, Cumaribo</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>El Castillo, Fuente de Oro, Granada, Inirida, La Macarena, Santa Rosalia, Vista Hermosa</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>La Uribe, Lejanias, Leticia, Mesetas, Mitu</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Primavera, Puerto Carreño, Puerto Concordia, Puerto Gaitan, Puerto Lleras</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Puerto Lopez, Puerto Nariño, Puerto Rico - Meta, San Jose del Guaviare, San Martin</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Pasto</td>
+                        <td>5</td>
+                        <td>5</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Barbacoas, Buesaco, Chachagui, Consaca, Cordoba - Nariño, Cumbal, Los Andes</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Charco, Peñol, Tambo, Funes, Guaitarilla</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Gualmatan, Imues, Ipiales, La Union - Nariño, Linares</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Ospina, Policarpa, Puerres, Ricaurte - Nariño, Samaniego</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>San Jose de Alban, San Lorenzo, San Pablo, Sandona, Santacruz Guachavez</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Sibundoy, Tablon de Gomez, Taminango, Tumaco, Tuquerres, Yacuanquer, El peñol</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Arauca</td>
+                        <td>7</td>
+                        <td>5</td>
+                        <td>2</td>
+                        <td>3</td>
+                        <td>1</td>
+                        <td>71.4%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cucuta</td>
+                        <td>7</td>
+                        <td>6</td>
+                        <td>2</td>
+                        <td>4</td>
+                        <td>0</td>
+                        <td>85.7%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Saravena</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Tame</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Abrego, Arauquita, Arboledas, Cachira, Chinacota</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Convención, Cravo Norte, El Tarra, Fortul, Gramalote</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Hacari, Ocaña, Pamplona, Pamplonita, Puerto Rondon</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Ragonvalia, Salazar, Sardinata, Tibu</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Armenia</td>
+                        <td>4</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>25.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Pereira</td>
+                        <td>4</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>25.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Belen de Umbria, Circasia, Cordoba – Quindio, Dos Quebradas, Guatica</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Filandia, Genova, Marsella, Pueblo Rico</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Quinchia, Santa Rosa de Cabal, Santuario - Quindio</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Bucaramanga</td>
+                        <td>4</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>San Gil</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Barrancabermeja</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Charala, Carmen de Chucuri</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cimitarra</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Malaga</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Matanza</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Oiba</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Puente Nacional</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Santa Rosa del Sur</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Zapatoca</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Sede Principal</td>
+                        <td>5</td>
+                        <td>5</td>
+                        <td>1</td>
+                        <td>4</td>
+                        <td>11</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Ibague</td>
+                        <td>5</td>
+                        <td>5</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Melgar</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Ambalema, Ataco, Chaparral, Coyaima</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Espinal, Flandes, Fresno</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Libano, Mariquita, Natagaima</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Planadas, Purificacion, Valle de San Juan</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cali</td>
+                        <td>5</td>
+                        <td>4</td>
+                        <td>4</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>80.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Tulua</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>50.0%</td>
+                        <td><span class="badge badge-warning">Moderado</span></td>
+                    </tr>
+                    <tr>
+                        <td>Buenaventura</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Buga</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Caicedonia</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cartago</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Florida</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>La Union</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Pradera</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>100.0%</td>
+                        <td><span class="badge badge-success">Óptimo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Sevilla</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0.0%</td>
+                        <td><span class="badge badge-danger">Bajo</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="section methodology">
+            <h3>📋 Metodología del Análisis MONITORES</h3>
+            <p><strong>Fuente de Datos:</strong> Monitores.xlsx (estudiantes) y cuposMonitores.xlsx (cupos por convocatoria)</p>
+            <p><strong>Filtros Aplicados:</strong> EstadoFinal en ["Adjudicado", "Pre-Adjudicado", "Excluido"]</p>
+            <p><strong>Lógica de Cálculo:</strong> Los cupos utilizados se calculan sumando estudiantes "Adjudicado" + "Pre-Adjudicado"</p>
+            <p><strong>Matching:</strong> Campo 'Convocatoria' en Monitores.xlsx coincide con 'Title' en cuposMonitores.xlsx</p>
+            <p><strong>Análisis:</strong> Los estudiantes compiten dentro de su convocatoria específica</p>
+        </div>
+        
+        <div class="tip">
+            <strong>💡 Tip:</strong> <small style="color: #000000;">Pasa el mouse sobre el gráfico para ver detalles específicos de cada convocatoria.</small>
+        </div>
+    </div>
+    
+    <script>
+        // Datos para el gráfico
+        const convocatoriaData = [{"convocatoria": "Apartado", "total_cupos": 4, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Medellin, Rionegro", "total_cupos": 6, "adjudicado": 3, "pre_adjudicado": 2, "excluido": 1, "used_cupos": 5, "utilization": 83.33333333333334}, {"convocatoria": "Amaga, Amalfi, Andes, Arboletes, Caicedo, Carmen de Viboral, Caucasia, Chigorodo, Ciudad Bol\u00edvar, Dabeiba, Ebejico, Fredonia, Giraldo, Ituango, Jardin", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "La pintada, Mutata, Necocli, Puerto Berrio, San Carlos, San Jeronimo, San pedro de Uraba, Santafe De Antioquia, Santuario, Segovia, Sonson, Titiribi, Turbo, Valdivia, Vegachi, Yarumal, San Roque", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 1, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Barranquilla", "total_cupos": 5, "adjudicado": 3, "pre_adjudicado": 2, "excluido": 0, "used_cupos": 5, "utilization": 100.0}, {"convocatoria": "Bosconia", "total_cupos": 3, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "La Jagua de Ibirico", "total_cupos": 3, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Malambo", "total_cupos": 3, "adjudicado": 0, "pre_adjudicado": 3, "excluido": 0, "used_cupos": 3, "utilization": 100.0}, {"convocatoria": "Santa Marta", "total_cupos": 5, "adjudicado": 1, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 2, "utilization": 40.0}, {"convocatoria": "Suan de la Trinidad", "total_cupos": 3, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 1, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Uribia", "total_cupos": 3, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 33.33333333333333}, {"convocatoria": "Valledupar", "total_cupos": 5, "adjudicado": 3, "pre_adjudicado": 2, "excluido": 0, "used_cupos": 5, "utilization": 100.0}, {"convocatoria": "Villanueva", "total_cupos": 3, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 1, "utilization": 33.33333333333333}, {"convocatoria": "Cartagena", "total_cupos": 6, "adjudicado": 2, "pre_adjudicado": 2, "excluido": 0, "used_cupos": 4, "utilization": 66.66666666666666}, {"convocatoria": "Monteria", "total_cupos": 3, "adjudicado": 1, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 2, "utilization": 66.66666666666666}, {"convocatoria": "Sincelejo", "total_cupos": 4, "adjudicado": 2, "pre_adjudicado": 0, "excluido": 2, "used_cupos": 2, "utilization": 50.0}, {"convocatoria": "San Andres", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Cerete, El Carmen de Bolivar, Isla de Providencia, La Union - Sucre, Lorica, Los Cordobas, Magangue, Majagual", "total_cupos": 3, "adjudicado": 2, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 3, "utilization": 100.0}, {"convocatoria": "Mompos, Montelibano, San Andres de Sotavento, San Antero, San Basilio del Palenque, Since, Tierra Alta, Galeras", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Tunja", "total_cupos": 5, "adjudicado": 3, "pre_adjudicado": 2, "excluido": 0, "used_cupos": 5, "utilization": 100.0}, {"convocatoria": "Yopal", "total_cupos": 4, "adjudicado": 0, "pre_adjudicado": 3, "excluido": 0, "used_cupos": 3, "utilization": 75.0}, {"convocatoria": "Sogamoso", "total_cupos": 3, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 1, "utilization": 33.33333333333333}, {"convocatoria": "Chiquinquira, Duitama, Garagoa, Guateque", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 2, "excluido": 0, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "Miraflores, Moniquira, Monterrey", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 1, "excluido": 1, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "Otanche, Paz de Ariporo, Soata", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Manizales", "total_cupos": 6, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 16.666666666666664}, {"convocatoria": "La Dorada", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Riosucio", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Aguadas, Anserma, Belalcazar, Chinchina, Filadelfia, Manzanares, Marmato, Neira, Puerto Boyaca, Salamina, Samana, Supia, Viterbo", "total_cupos": 3, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 1, "utilization": 33.33333333333333}, {"convocatoria": "Popayan", "total_cupos": 8, "adjudicado": 7, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 8, "utilization": 100.0}, {"convocatoria": "Morales", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 4, "excluido": 0, "used_cupos": 5, "utilization": 250.0}, {"convocatoria": "Silvia - Guambia", "total_cupos": 2, "adjudicado": 2, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "Bordo", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Caldono", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Guapi", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Inza", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Miranda", "total_cupos": 1, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Rosas", "total_cupos": 1, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Santander de Quilichao", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 1, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Quibdo, Atrato", "total_cupos": 5, "adjudicado": 4, "pre_adjudicado": 1, "excluido": 2, "used_cupos": 5, "utilization": 100.0}, {"convocatoria": "Itsmina", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Acandi, Bahia Solano", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Riosucio - Choco, Tado, Unguia", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Fusagasuga", "total_cupos": 7, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 14.285714285714285}, {"convocatoria": "Agua de Dios, Cajica, Caqueza, Chipaque, Cota, El Colegio, Facatativa, Chia", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Funza, Gachala, Gacheta, Gama, Girardot, Guaduas, Tabio", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "La Mesa, Madrid, Mosquera, Pacho, Puerto Salgar, Ricaurte, San Francisco", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "San Juan de Rioseco, Soacha, Sopo, Tena, Tocancipa, Villeta, Zipaquira, Tibirita", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "Neiva", "total_cupos": 6, "adjudicado": 3, "pre_adjudicado": 2, "excluido": 0, "used_cupos": 5, "utilization": 83.33333333333334}, {"convocatoria": "Florencia", "total_cupos": 3, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 33.33333333333333}, {"convocatoria": "Garzon", "total_cupos": 2, "adjudicado": 2, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "Mocoa", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Acevedo, Algeciras, Belen de los Andaquies, Cartagena del Chaira", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Colombia, Iquira, Isnos, La Monta\u00f1ita, Campo Alegre", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "La Plata, Orito, Paujil, Pitalito, Puerto As\u00eds", "total_cupos": 2, "adjudicado": 2, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "Puerto Leguizamo, Puerto Rico, San Agust\u00edn", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Resguardo Indigena Nasa Paez", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Resguardo Indigena Rumiyako", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Resguardo la Gaitana", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Resguardo Nasa Juan Tama", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "San Vicente del Caguan, Santa Maria, Solano, Solita", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Suaza, Valle del Guamuez, Valpara\u00edso", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Villavicencio, Restrepo", "total_cupos": 5, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 1, "utilization": 20.0}, {"convocatoria": "Acacias, Barranca de Upla, Cabuyaro, Cubarral, Cumaral, Cumaribo", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "El Castillo, Fuente de Oro, Granada, Inirida, La Macarena, Santa Rosalia, Vista Hermosa", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "La Uribe, Lejanias, Leticia, Mesetas, Mitu", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Primavera, Puerto Carre\u00f1o, Puerto Concordia, Puerto Gaitan, Puerto Lleras", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Puerto Lopez, Puerto Nari\u00f1o, Puerto Rico - Meta, San Jose del Guaviare, San Martin", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 1, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Pasto", "total_cupos": 5, "adjudicado": 3, "pre_adjudicado": 2, "excluido": 0, "used_cupos": 5, "utilization": 100.0}, {"convocatoria": "Barbacoas, Buesaco, Chachagui, Consaca, Cordoba - Nari\u00f1o, Cumbal, Los Andes", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 1, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Charco, Pe\u00f1ol, Tambo, Funes, Guaitarilla", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Gualmatan, Imues, Ipiales, La Union - Nari\u00f1o, Linares", "total_cupos": 2, "adjudicado": 2, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "Ospina, Policarpa, Puerres, Ricaurte - Nari\u00f1o, Samaniego", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "San Jose de Alban, San Lorenzo, San Pablo, Sandona, Santacruz Guachavez", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Sibundoy, Tablon de Gomez, Taminango, Tumaco, Tuquerres, Yacuanquer, El pe\u00f1ol", "total_cupos": 2, "adjudicado": 2, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "Arauca", "total_cupos": 7, "adjudicado": 2, "pre_adjudicado": 3, "excluido": 1, "used_cupos": 5, "utilization": 71.42857142857143}, {"convocatoria": "Cucuta", "total_cupos": 7, "adjudicado": 2, "pre_adjudicado": 4, "excluido": 0, "used_cupos": 6, "utilization": 85.71428571428571}, {"convocatoria": "Saravena", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Tame", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Abrego, Arauquita, Arboledas, Cachira, Chinacota", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 1, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Convenci\u00f3n, Cravo Norte, El Tarra, Fortul, Gramalote", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Hacari, Oca\u00f1a, Pamplona, Pamplonita, Puerto Rondon", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 1, "excluido": 1, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "Ragonvalia, Salazar, Sardinata, Tibu", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Armenia", "total_cupos": 4, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 1, "utilization": 25.0}, {"convocatoria": "Pereira", "total_cupos": 4, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 1, "utilization": 25.0}, {"convocatoria": "Belen de Umbria, Circasia, Cordoba \u2013 Quindio, Dos Quebradas, Guatica", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 2, "excluido": 0, "used_cupos": 2, "utilization": 100.0}, {"convocatoria": "Filandia, Genova, Marsella, Pueblo Rico", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Quinchia, Santa Rosa de Cabal, Santuario - Quindio", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Bucaramanga", "total_cupos": 4, "adjudicado": 1, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 2, "utilization": 50.0}, {"convocatoria": "San Gil", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Barrancabermeja", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Charala, Carmen de Chucuri", "total_cupos": 1, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 1, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Cimitarra", "total_cupos": 1, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Malaga", "total_cupos": 1, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Matanza", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Oiba", "total_cupos": 1, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Puente Nacional", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Santa Rosa del Sur", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Zapatoca", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Sede Principal", "total_cupos": 5, "adjudicado": 1, "pre_adjudicado": 4, "excluido": 11, "used_cupos": 5, "utilization": 100.0}, {"convocatoria": "Ibague", "total_cupos": 5, "adjudicado": 3, "pre_adjudicado": 2, "excluido": 0, "used_cupos": 5, "utilization": 100.0}, {"convocatoria": "Melgar", "total_cupos": 2, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Ambalema, Ataco, Chaparral, Coyaima", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Espinal, Flandes, Fresno", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Libano, Mariquita, Natagaima", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Planadas, Purificacion, Valle de San Juan", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Cali", "total_cupos": 5, "adjudicado": 4, "pre_adjudicado": 0, "excluido": 1, "used_cupos": 4, "utilization": 80.0}, {"convocatoria": "Tulua", "total_cupos": 2, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 1, "used_cupos": 1, "utilization": 50.0}, {"convocatoria": "Buenaventura", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Buga", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Caicedonia", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Cartago", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 1, "excluido": 0, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Florida", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 1, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "La Union", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}, {"convocatoria": "Pradera", "total_cupos": 1, "adjudicado": 1, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 1, "utilization": 100.0}, {"convocatoria": "Sevilla", "total_cupos": 1, "adjudicado": 0, "pre_adjudicado": 0, "excluido": 0, "used_cupos": 0, "utilization": 0.0}];
+        
+        // Configurar gráfico de dona con diseño moderno y grande
+        const ctx = document.getElementById('cuposChart').getContext('2d');
+        
+        // Colores vibrantes y modernos (gradientes simulados)
+        const vibrantColors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57', '#FF9FF3', 
+            '#54A0FF', '#5F27CD', '#00D2D3', '#FF9F43', '#EE5A24', '#0ABDE3',
+            '#10AC84', '#F79F1F', '#A3CB38', '#FDA7DF', '#D63031', '#74B9FF',
+            '#00B894', '#FDCB6E', '#6C5CE7', '#FD79A8', '#E17055', '#81ECEC'
+        ];
+        
+        const convocatoriaChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: convocatoriaData.map(item => {
+                    const name = item.convocatoria;
+                    return name.length > 25 ? name.substring(0, 25) + '...' : name;
+                }),
+                datasets: [{
+                    data: convocatoriaData.map(item => item.used_cupos),
+                    backgroundColor: vibrantColors.slice(0, convocatoriaData.length),
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    hoverBorderWidth: 5,
+                    hoverBorderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 15,
+                            font: {
+                                size: 12,
+                                weight: 'bold'
+                            },
+                            color: '#ffffff',
+                            filter: function(legendItem, chartData) {
+                                // Solo mostrar leyendas para convocatorias con cupos usados > 0
+                                const dataIndex = legendItem.datasetIndex !== undefined ? legendItem.datasetIndex : legendItem.index;
+                                return chartData.datasets[0].data[dataIndex] > 0;
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.85)',
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        borderColor: '#ffffff',
+                        borderWidth: 1,
+                        cornerRadius: 10,
+                        displayColors: true,
+                        callbacks: {
+                            title: function(context) {
+                                const index = context[0].dataIndex;
+                                return convocatoriaData[index].convocatoria;
+                            },
+                            label: function(context) {
+                                const index = context.dataIndex;
+                                const item = convocatoriaData[index];
+                                return [
+                                    `Adjudicados: ${item.adjudicado}`,
+                                    `Pre-Adjudicados: ${item.pre_adjudicado}`,
+                                    `Total Utilizados: ${item.used_cupos}/${item.total_cupos}`,
+                                    `Utilización: ${item.utilization.toFixed(1)}%`
+                                ];
+                            }
+                        }
+                    }
+                },
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 1500,
+                    easing: 'easeInOutQuart'
+                },
+                cutout: '35%'
+            }
+        });
+    </script>
+    
+    <!-- Script de protección de autenticación -->
+    <script src="auth-protection.js"></script>
+</body>
+</html>
